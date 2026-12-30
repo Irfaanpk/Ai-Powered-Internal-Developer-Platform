@@ -1,0 +1,5 @@
+apiVersion: v2
+name: platform-web
+description: Internal HTTP service for the developer platform lab
+version: 0.1.0
+type: application

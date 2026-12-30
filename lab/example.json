@@ -1,0 +1,11 @@
+{
+  "status": "ProblemDetected",
+  "problems": 1,
+  "results": [
+    {
+      "kind": "Pod",
+      "name": "idp-demo/hello",
+      "error": [{"Text": "ImagePullBackOff while fetching a missing image tag"}]
+    }
+  ]
+}

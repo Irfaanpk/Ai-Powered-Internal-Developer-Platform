@@ -1,0 +1,37 @@
+name: Platform checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s lab -v
+      - run: python3 lab/triage.py lab/example.json
+  manifests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.17.3
+      - run: helm lint chart && helm template platform-web chart > rendered.yaml
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform -chdir=infra fmt -check
+      - run: terraform -chdir=infra init -backend=false
+      - run: terraform -chdir=infra validate
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the image used by Helm
+        run: |
+          ruby -ryaml -e 'puts "image=" + YAML.safe_load_file("chart/values.yaml").fetch("image")' >> "$GITHUB_OUTPUT"
+        id: web
+      - uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ steps.web.outputs.image }}
+          severity: HIGH,CRITICAL
+          format: table
+          exit-code: '0'

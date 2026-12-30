@@ -1,0 +1,21 @@
+apiVersion: kyverno.io/v1
+kind: Policy
+metadata:
+  name: require-non-root
+  namespace: idp-demo
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: check-containers
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+      validate:
+        message: Each application container must set runAsNonRoot to true.
+        pattern:
+          spec:
+            containers:
+              - securityContext:
+                  runAsNonRoot: true
